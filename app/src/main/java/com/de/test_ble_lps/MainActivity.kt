@@ -18,6 +18,7 @@ import android.bluetooth.le.ScanCallback
 import android.bluetooth.le.ScanResult
 import android.bluetooth.le.ScanSettings
 import android.content.Context
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
@@ -34,6 +35,7 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import com.google.android.material.floatingactionbutton.FloatingActionButton
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.util.UUID
@@ -95,6 +97,22 @@ class MainActivity : AppCompatActivity() {
         dataset.add("BLE Terminal")
 
         adapter = CustomAdapter(dataset)
+//        Ini data dummy
+        CoordinateStore.update(1.5f, 2.3f)
+        CoordinateStore.update(2.2f, 3.3f)
+        CoordinateStore.update(0.5f, -2.3f)
+        CoordinateStore.update(-2.3f, -1.5f)
+//        Bisa juga ambil dari value dataset, trus dimodif biar masuk CoordinateStore kaya gini:
+//        dataset.add("1.5,2.3")
+//        dataset.add("-2.3,1.5")
+//        dataset.drop(1).forEach { item ->   // .drop(1) buat ngilangin si "BLE Terminal" di line 97
+//            val parts = item.trim().split(",")
+//            if (parts.size == 2) {
+//                val nx = parts[0].toFloatOrNull()
+//                val ny = parts[1].toFloatOrNull()
+//                if (nx != null && ny != null) CoordinateStore.update(nx, ny)
+//            }
+//        }
 
         recyclerView = findViewById(R.id.recycler_view)
         recyclerView.layoutManager = LinearLayoutManager(this)
@@ -110,6 +128,10 @@ class MainActivity : AppCompatActivity() {
             } else {
                 isAuto = false
             }
+        }
+
+        findViewById<FloatingActionButton>(R.id.open_map_fab).setOnClickListener {
+            startActivity(Intent(this, CoordinatesActivity::class.java))
         }
 
     }
@@ -235,6 +257,7 @@ class MainActivity : AppCompatActivity() {
             val data = value.toString(Charsets.US_ASCII)
             dataset.add(data)
 
+
             adapter.notifyDataSetChanged()
             if(isAuto){
                 val lastItemIndex = adapter.itemCount - 1
@@ -242,6 +265,13 @@ class MainActivity : AppCompatActivity() {
             }
             else{
                 recyclerView.invalidate()
+            }
+
+            val parts = data.trim().split(",")
+            if (parts.size == 2) {
+                val nx = parts[0].toFloatOrNull()
+                val ny = parts[1].toFloatOrNull()
+                if (nx != null && ny != null) CoordinateStore.update(nx, ny)
             }
 
             //Log.i(TAG, data.toString(Charsets.US_ASCII))
