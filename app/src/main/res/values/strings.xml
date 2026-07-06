@@ -1,5 +1,5 @@
 <resources>
     <string name="app_name">test_ble_lps</string>
-    <string name="open_map">View map</string>
     <string name="reset_track">Reset Track</string>
+    <string name="set_position">Set</string>
 </resources>

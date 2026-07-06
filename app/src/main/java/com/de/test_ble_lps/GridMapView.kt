@@ -10,7 +10,6 @@ import android.view.GestureDetector
 import android.view.MotionEvent
 import android.view.ScaleGestureDetector
 import android.view.View
-import android.widget.Toast
 import kotlin.math.ceil
 import kotlin.math.floor
 
@@ -115,7 +114,7 @@ class GridMapView @JvmOverloads constructor(
         override fun onSingleTapUp(e: MotionEvent): Boolean {
             if (hasFix) {
                 val sx = panX + currentX * scale
-                val sy = panY + currentY * scale
+                val sy = panY - currentY * scale
                 val dx = e.x - sx
                 val dy = e.y - sy
                 if (dx * dx + dy * dy <= hitRadius * hitRadius) {
@@ -140,10 +139,10 @@ class GridMapView @JvmOverloads constructor(
             val focusX = detector.focusX
             val focusY = detector.focusY
             val wx = (focusX - panX) / scale
-            val wy = (focusY - panY) / scale
+            val wy = (panY - focusY) / scale
             scale = newScale
             panX = focusX - wx * scale
-            panY = focusY - wy * scale
+            panY = focusY + wy * scale
             showTooltip = false
             invalidate()
             return true
@@ -172,8 +171,8 @@ class GridMapView @JvmOverloads constructor(
 
         val xMin = (-panX) / scale
         val xMax = (width - panX) / scale
-        val yMin = (-panY) / scale
-        val yMax = (height - panY) / scale
+        val yMin = (panY - height) / scale
+        val yMax = panY / scale
 
         if (scale >= 160f * density) {
             val minorStart = floor(xMin * 2f) / 2f
@@ -191,7 +190,7 @@ class GridMapView @JvmOverloads constructor(
             var my = myStart
             while (my <= myEnd) {
                 if (my.toInt().toFloat() != my) {
-                    val py = panY + my * scale
+                    val py = panY - my * scale
                     canvas.drawLine(0f, py, width.toFloat(), py, minorPaint)
                 }
                 my += 0.5f
@@ -212,7 +211,7 @@ class GridMapView @JvmOverloads constructor(
         val intYStart = floor(yMin).toInt()
         val intYEnd = ceil(yMax).toInt()
         for (i in intYStart..intYEnd) {
-            val py = panY + i * scale
+            val py = panY - i * scale
             canvas.drawLine(0f, py, width.toFloat(), py, gridPaint)
             if (i != 0 && py in 0f..height.toFloat()) {
                 val label = i.toString()
@@ -235,19 +234,19 @@ class GridMapView @JvmOverloads constructor(
                 val (hx1, hy1) = history[i]
                 val (hx2, hy2) = history[i + 1]
                 canvas.drawLine(
-                    panX + hx1 * scale, panY + hy1 * scale,
-                    panX + hx2 * scale, panY + hy2 * scale,
+                    panX + hx1 * scale, panY - hy1 * scale,
+                    panX + hx2 * scale, panY - hy2 * scale,
                     trackPaint
                 )
             }
             for ((hx, hy) in history) {
-                canvas.drawCircle(panX + hx * scale, panY + hy * scale, 3f * density, trackDotPaint)
+                canvas.drawCircle(panX + hx * scale, panY - hy * scale, 3f * density, trackDotPaint)
             }
         }
 
         if (hasFix) {
             val sx = panX + currentX * scale
-            val sy = panY + currentY * scale
+            val sy = panY - currentY * scale
             canvas.drawCircle(sx, sy, dotRadius, dotFillPaint)
             canvas.drawCircle(sx, sy, dotRadius, dotStrokePaint)
 
