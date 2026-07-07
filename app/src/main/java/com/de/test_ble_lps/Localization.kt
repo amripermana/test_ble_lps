@@ -117,3 +117,19 @@ class Localication(
         }
     }
 }
+
+interface LPSSerial{
+    fun onDataReceived(D12: Long, D13:Long)
+}
+
+
+class LPSUtils{
+    private var listener: LPSSerial? = null
+    fun setSerialListener(listener: LPSSerial){
+        this.listener = listener
+    }
+
+    fun serialUpdate(D12: Long, D13: Long){
+        listener?.onDataReceived(D12, D13)
+    }
+}

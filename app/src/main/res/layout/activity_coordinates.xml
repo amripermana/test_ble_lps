@@ -62,6 +62,14 @@
             android:text="@string/set_position"
             android:textSize="14sp"/>
 
+        <Button
+            android:id="@+id/open_port"
+            android:layout_marginLeft="5dp"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Open"
+            android:textSize="12sp"/>
+
     </LinearLayout>
 
     <TextView
@@ -96,5 +104,28 @@
         app:fabSize="mini"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent" />
+
+    <com.google.android.material.floatingactionbutton.FloatingActionButton
+        android:id="@+id/setting_fab"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="15dp"
+        android:contentDescription="Setting"
+        android:src="@android:drawable/ic_menu_manage"
+        app:fabSize="mini"
+        app:layout_constraintBottom_toTopOf="@+id/reset_track_fab"
+        app:layout_constraintEnd_toEndOf="@+id/reset_track_fab" />
+
+    <TextView
+        android:id="@+id/text_log"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="10dp"
+        android:layout_marginBottom="10dp"
+        android:text="LOG"
+        android:textSize="15sp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent" />
+
 
 </androidx.constraintlayout.widget.ConstraintLayout>
